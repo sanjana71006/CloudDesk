@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: clouddesk_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: clouddesk_db
+      POSTGRES_USER: clouddesk_user
+      POSTGRES_PASSWORD: clouddesk_secure_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clouddesk_user -d clouddesk_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: clouddesk_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://clouddesk_user:clouddesk_secure_pass@db:5432/clouddesk_db"
+      SECRET_KEY: "clouddesk_docker_super_secret_production_jwt_key_98765"
+      APP_ENV: "production"
+      DEBUG: "False"
+      BACKEND_CORS_ORIGINS: '["http://localhost", "http://localhost:80", "http://localhost:5173", "http://127.0.0.1"]'
+      STORAGE_BACKEND: "local"
+      UPLOAD_DIR: "/app/uploads"
+      FIRST_SUPERUSER_EMAIL: "admin@clouddesk.dev"
+      FIRST_SUPERUSER_PASSWORD: "AdminPass123!"
+      FIRST_SUPERUSER_NAME: "System Administrator"
+    ports:
+      - "8000:8000"
+    volumes:
+      - backend_uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: clouddesk_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "5173:80"
+
+volumes:
+  pgdata:
+  backend_uploads:
