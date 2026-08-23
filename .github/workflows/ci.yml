@@ -73,21 +73,11 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: actions/setup-buildx-action@v3
-
       - name: Build Backend Docker Image
-        uses: docker/build-push-action@v5
-        with:
-          context: ./backend
-          file: ./backend/Dockerfile
-          push: false
-          tags: clouddesk-backend:ci
+        run: docker build -t clouddesk-backend:ci ./backend
 
       - name: Build Frontend Docker Image
-        uses: docker/build-push-action@v5
-        with:
-          context: ./frontend
-          file: ./frontend/Dockerfile
-          push: false
-          tags: clouddesk-frontend:ci
+        run: docker build -t clouddesk-frontend:ci ./frontend
+
+      - name: Verify Docker Compose Build
+        run: docker compose build
