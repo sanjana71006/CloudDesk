@@ -41,14 +41,42 @@ CloudDesk is structured as a decoupled multi-tier system with client-side render
 * **Models (`app/models/`)**: SQLAlchemy declarative models enforcing database integrity, foreign keys, cascades, and indices.
 * **Schemas (`app/schemas/`)**: Pydantic v2 data transfer objects (DTOs) providing strict runtime schema validation and serialization.
 
-### Storage Service Abstraction
-To avoid vendor lock-in and enable cloud migration without changing business logic, all document operations target the abstract base `StorageService`:
-* `LocalStorageService`: Implements local disk storage with UUID randomization and directory boundary validation.
-* `S3StorageService`: Adapter template satisfying the same interface for AWS S3 / MinIO object storage.
+### Pluggable Document Storage Pattern
+The storage subsystem implements a clean Strategy design pattern, decoupling domain controllers and database models from physical file persistence:
+
+```
+                  DocumentStorage Interface
+                             │
+             ┌───────────────┴───────────────┐
+             │                               │
+    LocalStorageService              S3StorageService
+      (Active Default)              (AWS Production)
+             │                               │
+     Local File System                 Amazon S3 / KMS
+  • UUID Path Sanitization       • Server-Side Encryption (AES256/KMS)
+  • Boundary Bounds Check        • Pre-Signed Download URLs
+  • Zero Cloud Dependencies      • Bucket Lifecycle & Versioning
+```
+
+To switch from Local Storage to Amazon S3:
+```ini
+STORAGE_BACKEND="s3"
+AWS_S3_BUCKET="your-production-bucket-name"
+AWS_REGION="ap-northeast-1"
+```
+No changes to application routes, schemas, or database records are required.
 
 ---
 
-## 3. Database Entity Relationship Model
+## 3. Terraform Infrastructure Architecture (AWS Production)
+
+The `terraform/` directory contains modular Infrastructure as Code (IaC) provisioning:
+* **VPC & Networking (`vpc.tf`)**: Multi-AZ VPC with Public Subnets (ALB & NAT Gateway), Private App Subnets (ECS Fargate), and Isolated DB Subnets (RDS PostgreSQL).
+* **Security Isolation (`security_groups.tf`)**: Least-privilege firewall rules restricting RDS access solely to ECS tasks, and ECS tasks solely to the ALB.
+* **Document Vault Storage (`s3.tf`)**: Zero-trust S3 bucket with default AES256 server-side encryption, versioning, CORS rules, and Block Public Access enabled.
+* **Database (`rds.tf`)**: Managed AWS RDS PostgreSQL 16 instance with automated snapshots, storage encryption, and SSL enforcement.
+* **Container Compute (`ecs.tf` & `alb.tf`)**: Serverless AWS ECS Fargate cluster with Application Load Balancer path routing (`/api/*` and `/docs` -> FastAPI backend, `/` -> React Nginx frontend).
+* **IAM Governance (`iam.tf`)**: Scoped IAM execution and task roles granting S3 and CloudWatch access strictly to necessary resources.
 
 ```
  ┌───────────────┐           1:N           ┌──────────────────┐

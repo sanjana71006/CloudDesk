@@ -1,0 +1,19 @@
+# AWS Region & Environment
+aws_region  = "ap-northeast-1" # Tokyo Region (HENNGE Ecosystem)
+environment = "prod"
+app_name    = "clouddesk"
+
+# Network & Multi-AZ
+vpc_cidr           = "10.0.0.0/16"
+availability_zones = ["ap-northeast-1a", "ap-northeast-1c"]
+
+# PostgreSQL RDS
+db_name           = "clouddesk_db"
+db_username       = "clouddesk_admin"
+db_password       = "YourStrongPassword2026!"
+db_instance_class = "db.t4g.micro"
+
+# Security & Containers
+jwt_secret_key = "generate_with_openssl_rand_hex_32"
+backend_image  = "123456789012.dkr.ecr.ap-northeast-1.amazonaws.com/clouddesk-backend:latest"
+frontend_image = "123456789012.dkr.ecr.ap-northeast-1.amazonaws.com/clouddesk-frontend:latest"

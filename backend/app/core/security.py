@@ -1,6 +1,7 @@
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional, Union
+
 import bcrypt
 
 # Compatibility patch for passlib with bcrypt >= 4.0.0
@@ -11,6 +12,7 @@ if not hasattr(bcrypt, "__about__"):
 
 from jose import jwt
 from passlib.context import CryptContext
+
 from app.core.config import settings
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")

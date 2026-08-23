@@ -34,13 +34,38 @@ CloudDesk is an enterprise-grade SaaS platform built from scratch for secure tea
 
 ---
 
-## Tech Stack
+## Tech Stack & Ecosystem Alignment
+
+CloudDesk is designed for modern cloud ecosystems (including **AWS + Docker + Python + TypeScript + React + GitHub Actions + Terraform**), with a clean architecture that runs **100% locally with zero required cloud dependencies**, yet is cloud-native and ready for AWS production deployment:
+
+```text
+                    CloudDesk
+                       │
+             ┌─────────┴─────────┐
+             │                   │
+       React + TypeScript     FastAPI
+             │                   │
+             └─────────┬─────────┘
+                       │
+                  PostgreSQL
+                       │
+             DocumentStorage Layer
+              ├── LocalStorage  (Active Default: Zero-Cloud Local Mode)
+              └── S3Storage     (AWS Cloud Mode: Set STORAGE_BACKEND=s3)
+                       │
+                    Docker
+                       │
+                GitHub Actions
+                       │
+               Terraform (AWS IaC)
+```
 
 | Layer | Technologies |
 | :--- | :--- |
 | **Frontend** | React 18, TypeScript, Vite, React Router v6, TanStack Query, Axios, Tailwind CSS, Lucide Icons, Vitest, React Testing Library |
 | **Backend** | Python 3.10+, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, PostgreSQL, SQLite (Dev fallback), Pytest |
-| **DevOps** | Docker, Docker Compose, Nginx, GitHub Actions CI/CD |
+| **Storage Engine** | Pluggable `StorageService` interface (`LocalStorage` default, `S3Storage` production ready) |
+| **DevOps & IaC** | Docker, Docker Compose, Nginx, GitHub Actions CI/CD, Terraform (VPC, ECS Fargate, RDS PostgreSQL, S3) |
 
 ---
 
