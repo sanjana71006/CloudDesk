@@ -48,4 +48,4 @@ services:
         fromService:
           type: web
           name: clouddesk-backend
-          property: host
+          envVarKey: RENDER_EXTERNAL_URL
