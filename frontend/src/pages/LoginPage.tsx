@@ -1,6 +1,17 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, LogIn, AlertCircle, Layers, Shield, User as UserIcon } from 'lucide-react';
+import {
+  Mail,
+  Lock,
+  LogIn,
+  AlertCircle,
+  Layers,
+  Shield,
+  User as UserIcon,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+} from 'lucide-react';
 import { Input } from '../components/common/Input';
 import { Button } from '../components/common/Button';
 import { useAuth } from '../context/AuthContext';
@@ -9,6 +20,7 @@ import { useToast } from '../context/ToastContext';
 export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -48,64 +60,68 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col justify-center py-12 sm:px-6 lg:px-8 selection:bg-brand-500 selection:text-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-brand-950 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 selection:bg-brand-500 selection:text-white">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link to="/" className="inline-flex items-center gap-3 mb-4">
-          <div className="p-2.5 bg-brand-600 rounded-2xl text-white shadow-xl shadow-brand-600/30">
+        <Link to="/" className="inline-flex items-center gap-3 mb-5 group">
+          <div className="p-2.5 bg-brand-600 rounded-2xl text-white shadow-xl shadow-brand-600/30 group-hover:bg-brand-500 transition">
             <Layers className="w-6 h-6" />
           </div>
           <span className="font-bold text-2xl text-white tracking-tight">CloudDesk</span>
         </Link>
-        <h2 className="text-xl font-bold text-slate-100 tracking-tight">Sign in to your account</h2>
-        <p className="mt-2 text-xs text-slate-400">
+        <h2 className="text-2xl font-bold text-white tracking-tight">Sign in to your account</h2>
+        <p className="mt-2 text-sm text-slate-300">
           Or{' '}
-          <Link to="/register" className="font-semibold text-brand-400 hover:text-brand-300">
+          <Link to="/register" className="font-semibold text-brand-400 hover:text-brand-300 underline-offset-4 hover:underline">
             register a new workspace account
           </Link>
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
-        <div className="bg-slate-950/90 py-8 px-6 sm:px-10 rounded-2xl border border-slate-800 shadow-2xl backdrop-blur-md">
+      <div className="mt-7 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="bg-white text-slate-900 py-8 px-6 sm:px-9 rounded-2xl border border-slate-200/90 shadow-2xl">
           {error && (
-            <div className="mb-5 flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs font-medium">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="mb-5 flex items-center gap-2.5 p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold">
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Work Email</label>
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com"
-                leftIcon={<Mail className="w-4 h-4" />}
-                className="bg-slate-900 border-slate-700 text-white placeholder-slate-500 focus:border-brand-500"
-                disabled={isLoading}
-                autoFocus
-              />
-            </div>
+            <Input
+              label="Work Email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@company.com"
+              leftIcon={<Mail className="w-4 h-4" />}
+              disabled={isLoading}
+              autoFocus
+            />
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                leftIcon={<Lock className="w-4 h-4" />}
-                className="bg-slate-900 border-slate-700 text-white placeholder-slate-500 focus:border-brand-500"
-                disabled={isLoading}
-              />
-            </div>
+            <Input
+              label="Password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              leftIcon={<Lock className="w-4 h-4" />}
+              rightElement={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="p-1 text-slate-400 hover:text-slate-600 focus:outline-none"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              }
+              disabled={isLoading}
+            />
 
             <div className="pt-2">
               <Button
                 type="submit"
-                className="w-full shadow-lg shadow-brand-600/30"
+                className="w-full py-2.5 text-sm font-semibold shadow-md shadow-brand-600/20"
                 size="md"
                 isLoading={isLoading}
                 rightIcon={<LogIn className="w-4 h-4" />}
@@ -116,36 +132,50 @@ export const LoginPage: React.FC = () => {
           </form>
 
           {/* Quick Demo Credentials Fill */}
-          <div className="mt-6 pt-6 border-t border-slate-800 text-left">
-            <p className="text-[11px] font-semibold uppercase text-slate-400 tracking-wider mb-2.5">
+          <div className="mt-6 pt-5 border-t border-slate-200 text-left">
+            <p className="text-[11px] font-bold uppercase text-slate-500 tracking-wider mb-2.5">
               Quick Test Credentials
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => handleQuickFill('admin@clouddesk.dev', 'AdminPass123!')}
-                className="flex items-center gap-2 p-2 bg-slate-900 hover:bg-slate-800/80 rounded-lg border border-slate-700 text-left text-xs transition"
+                className="flex items-center gap-2.5 p-2.5 bg-slate-50 hover:bg-brand-50/70 rounded-xl border border-slate-200 hover:border-brand-300 text-left text-xs transition"
               >
-                <Shield className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <div>
-                  <p className="font-semibold text-slate-200">Admin Demo</p>
-                  <p className="text-[10px] text-slate-400">admin@clouddesk.dev</p>
+                <div className="p-1.5 rounded-lg bg-amber-100 text-amber-700 shrink-0">
+                  <Shield className="w-3.5 h-3.5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-900">Admin Demo</p>
+                  <p className="text-[11px] text-slate-500 truncate">admin@clouddesk.dev</p>
                 </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleQuickFill('alice@clouddesk.dev', 'UserPass123!')}
-                className="flex items-center gap-2 p-2 bg-slate-900 hover:bg-slate-800/80 rounded-lg border border-slate-700 text-left text-xs transition"
+                className="flex items-center gap-2.5 p-2.5 bg-slate-50 hover:bg-brand-50/70 rounded-xl border border-slate-200 hover:border-brand-300 text-left text-xs transition"
               >
-                <UserIcon className="w-3.5 h-3.5 text-brand-400 shrink-0" />
-                <div>
-                  <p className="font-semibold text-slate-200">User Demo</p>
-                  <p className="text-[10px] text-slate-400">alice@clouddesk.dev</p>
+                <div className="p-1.5 rounded-lg bg-brand-100 text-brand-700 shrink-0">
+                  <UserIcon className="w-3.5 h-3.5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-900">User Demo</p>
+                  <p className="text-[11px] text-slate-500 truncate">alice@clouddesk.dev</p>
                 </div>
               </button>
             </div>
           </div>
+        </div>
+
+        <div className="mt-5 text-center">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white transition"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Home</span>
+          </Link>
         </div>
       </div>
     </div>

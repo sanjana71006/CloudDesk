@@ -160,7 +160,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
               <select
                 value={projectId}
                 onChange={(e) => setProjectId(Number(e.target.value))}
-                className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-brand-500 focus:outline-none"
+                className="block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 bg-white focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
                 disabled={isLoading || !!defaultProjectId}
               >
                 {projects.map((p) => (
@@ -202,7 +202,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
             <select
               value={assigneeId}
               onChange={(e) => setAssigneeId(e.target.value ? Number(e.target.value) : '')}
-              className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-brand-500 focus:outline-none"
+              className="block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 bg-white focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
               disabled={isLoading}
             >
               <option value="">Unassigned</option>

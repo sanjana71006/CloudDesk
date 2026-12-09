@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Lock, Mail, Shield, CheckCircle2, AlertCircle } from 'lucide-react';
+import { User, Lock, CheckCircle2, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { Input } from '../components/common/Input';
 import { Button } from '../components/common/Button';
 import { RoleBadge } from '../components/common/Badge';
@@ -22,6 +22,8 @@ export const ProfilePage: React.FC = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [passwordMsg, setPasswordMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -190,28 +192,54 @@ export const ProfilePage: React.FC = () => {
           <form onSubmit={handleChangePassword} className="space-y-4">
             <Input
               label="Current Password"
-              type="password"
+              type={showCurrentPassword ? 'text' : 'password'}
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="••••••••"
+              rightElement={
+                <button
+                  type="button"
+                  onClick={() => setShowCurrentPassword((prev) => !prev)}
+                  className="p-1 text-slate-400 hover:text-slate-600 focus:outline-none"
+                  aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
+                >
+                  {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              }
               disabled={isUpdatingPassword}
             />
 
             <Input
               label="New Password"
-              type="password"
+              type={showNewPassword ? 'text' : 'password'}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="••••••••"
+              helperText="Min 8 chars with uppercase, lowercase, digit, and special character."
+              rightElement={
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword((prev) => !prev)}
+                  className="p-1 text-slate-400 hover:text-slate-600 focus:outline-none"
+                  aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                >
+                  {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              }
               disabled={isUpdatingPassword}
             />
 
             <Input
               label="Confirm New Password"
-              type="password"
+              type={showNewPassword ? 'text' : 'password'}
               value={confirmNewPassword}
               onChange={(e) => setConfirmNewPassword(e.target.value)}
               placeholder="••••••••"
+              error={
+                confirmNewPassword.length > 0 && newPassword !== confirmNewPassword
+                  ? 'New passwords do not match'
+                  : undefined
+              }
               disabled={isUpdatingPassword}
             />
 

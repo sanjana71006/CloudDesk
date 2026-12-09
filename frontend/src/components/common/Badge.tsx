@@ -1,5 +1,6 @@
 import React from 'react';
 import { ProjectStatus, TaskStatus, TaskPriority, UserRole } from '../../types';
+import { cn } from '../../utils/cn';
 
 export interface BadgeProps {
   children: React.ReactNode;
@@ -12,12 +13,14 @@ export interface BadgeProps {
     | 'info'
     | 'purple';
   size?: 'sm' | 'md';
+  className?: string;
 }
 
 export const Badge: React.FC<BadgeProps> = ({
   children,
   variant = 'default',
   size = 'sm',
+  className = '',
 }) => {
   const sizeClasses = {
     sm: 'px-2.5 py-0.5 text-xs font-medium',
@@ -35,7 +38,7 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   return (
-    <span className={`inline-flex items-center rounded-full ${sizeClasses[size]} ${variantClasses[variant]}`}>
+    <span className={cn('inline-flex items-center rounded-full', sizeClasses[size], variantClasses[variant], className)}>
       {children}
     </span>
   );

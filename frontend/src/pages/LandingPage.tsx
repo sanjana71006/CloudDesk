@@ -65,7 +65,7 @@ export const LandingPage: React.FC = () => {
             Secure Team Collaboration & <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-indigo-400">Document Management</span>
           </h1>
 
-          <p className="mt-6 text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-6 text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed">
             Enterprise-grade role-based access control, task orchestration, verified file uploads, and tamper-proof audit logging built for modern teams.
           </p>
 
@@ -76,13 +76,13 @@ export const LandingPage: React.FC = () => {
               </Button>
             </Link>
             <Link to="/login" className="w-full sm:w-auto">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto bg-slate-800/80 border-slate-600 text-white hover:bg-slate-700 hover:border-slate-500">
                 Explore Live Demo
               </Button>
             </Link>
           </div>
 
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-300">
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 text-brand-400" />
               <span>JWT & Role-Based RBAC</span>
@@ -117,7 +117,7 @@ export const LandingPage: React.FC = () => {
                 <FolderKanban className="w-6 h-6" />
               </div>
               <h3 className="text-lg font-bold text-white mb-2">Project & Task Control</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
+              <p className="text-sm text-slate-300 leading-relaxed">
                 Organize projects with custom member roles, assign actionable tasks, monitor due dates, and track real-time completion statistics.
               </p>
             </div>
@@ -127,7 +127,7 @@ export const LandingPage: React.FC = () => {
                 <FileCheck className="w-6 h-6" />
               </div>
               <h3 className="text-lg font-bold text-white mb-2">Secure Document Vault</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
+              <p className="text-sm text-slate-300 leading-relaxed">
                 MIME-type validated uploads, UUID randomized storage, path traversal protection, and RBAC-governed download authorization.
               </p>
             </div>
@@ -137,7 +137,7 @@ export const LandingPage: React.FC = () => {
                 <Activity className="w-6 h-6" />
               </div>
               <h3 className="text-lg font-bold text-white mb-2">Full Audit Trails</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
+              <p className="text-sm text-slate-300 leading-relaxed">
                 Centralized audit logging tracking user activity, project updates, and document operations with sanitization of sensitive credentials.
               </p>
             </div>

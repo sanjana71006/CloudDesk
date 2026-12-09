@@ -83,7 +83,7 @@ export const DashboardPage: React.FC = () => {
           <Button
             size="sm"
             variant="outline"
-            className="bg-white/10 hover:bg-white/20 text-white border-white/20"
+            className="bg-white/15 hover:bg-white/25 text-white border-white/25 focus:ring-offset-slate-900"
             onClick={() => setIsUploadModalOpen(true)}
             leftIcon={<UploadCloud className="w-4 h-4" />}
           >
@@ -92,7 +92,7 @@ export const DashboardPage: React.FC = () => {
           <Button
             size="sm"
             variant="outline"
-            className="bg-white/10 hover:bg-white/20 text-white border-white/20"
+            className="bg-white/15 hover:bg-white/25 text-white border-white/25 focus:ring-offset-slate-900"
             onClick={() => setIsProjectModalOpen(true)}
             leftIcon={<Plus className="w-4 h-4" />}
           >
