@@ -1,5 +1,6 @@
+import json
 import os
-from typing import List, Union
+from typing import List, Optional, Union
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -14,11 +15,16 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEBUG: bool = True
     API_V1_STR: str = "/api/v1"
+    SEED_ON_STARTUP: bool = True
 
     # Security & JWT
     SECRET_KEY: str = "clouddesk_super_secret_development_jwt_key_change_in_prod"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
+
+    # Optional single frontend origin (e.g. injected by PaaS like Render/Vercel)
+    FRONTEND_URL: Optional[str] = None
+    BACKEND_CORS_ORIGIN_REGEX: Optional[str] = None
 
     # CORS
     BACKEND_CORS_ORIGINS: Union[List[str], str] = [
@@ -33,16 +39,33 @@ class Settings(BaseSettings):
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
-        if isinstance(v, str) and not v.startswith("["):
-            return [i.strip() for i in v.split(",")]
-        elif isinstance(v, str) and v.startswith("["):
-            import json
+        if isinstance(v, list):
+            return [str(i).strip().rstrip("/") for i in v if str(i).strip()]
+        if isinstance(v, str):
+            raw = v.strip()
+            if not raw:
+                return []
+            if raw == "*":
+                return ["*"]
+            if raw.startswith("["):
+                try:
+                    parsed = json.loads(raw)
+                    if isinstance(parsed, list):
+                        return [str(i).strip().rstrip("/") for i in parsed if str(i).strip()]
+                except Exception:
+                    pass
+            return [i.strip().rstrip("/") for i in raw.split(",") if i.strip()]
+        return []
 
-            try:
-                return json.loads(v)
-            except Exception:
-                return [v]
-        return v
+    def get_cors_origins(self) -> List[str]:
+        origins = list(self.BACKEND_CORS_ORIGINS) if isinstance(self.BACKEND_CORS_ORIGINS, list) else []
+        if self.FRONTEND_URL:
+            url = self.FRONTEND_URL.strip().rstrip("/")
+            if url and not url.startswith(("http://", "https://")):
+                url = f"https://{url}"
+            if url and url not in origins and "*" not in origins:
+                origins.append(url)
+        return origins
 
     # Database
     DATABASE_URL: str = "sqlite:///./clouddesk.db"

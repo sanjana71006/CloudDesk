@@ -1,7 +1,7 @@
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_client_ip, get_current_active_user, get_db
@@ -105,6 +105,8 @@ def download_document(
         details={"original_name": doc.original_name, "project_id": doc.project_id},
         ip_address=get_client_ip(request),
     )
+    if file_path.startswith(("http://", "https://")):
+        return RedirectResponse(url=file_path, status_code=status.HTTP_307_TEMPORARY_REDIRECT)
     return FileResponse(
         path=file_path,
         media_type=doc.mime_type,

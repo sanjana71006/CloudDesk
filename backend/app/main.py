@@ -14,15 +14,16 @@ from app.db.session import SessionLocal, engine
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Ensure tables and seed data exist
+    # Startup: Ensure tables and optional seed data exist
     Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        init_db(db)
-    except Exception as e:
-        print(f"Database init warning: {e}")
-    finally:
-        db.close()
+    if settings.SEED_ON_STARTUP:
+        db = SessionLocal()
+        try:
+            init_db(db)
+        except Exception as e:
+            print(f"Database init warning: {e}")
+        finally:
+            db.close()
     yield
     # Shutdown logic if needed
 
@@ -38,11 +39,13 @@ app = FastAPI(
 )
 
 # Configure CORS
-if settings.BACKEND_CORS_ORIGINS:
+cors_origins = settings.get_cors_origins()
+if cors_origins or settings.BACKEND_CORS_ORIGIN_REGEX:
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.BACKEND_CORS_ORIGINS,
-        allow_credentials=True,
+        allow_origins=cors_origins,
+        allow_origin_regex=settings.BACKEND_CORS_ORIGIN_REGEX,
+        allow_credentials="*" not in cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -60,6 +63,17 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         content={"detail": errors[0] if len(errors) == 1 else errors, "errors": exc.errors()},
     )
+
+
+@app.get("/", tags=["Root"])
+def root():
+    return {
+        "name": f"{settings.PROJECT_NAME} API",
+        "status": "running",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "health": "/health",
+    }
 
 
 @app.get("/health", tags=["Health"])
