@@ -75,9 +75,13 @@ class Settings(BaseSettings):
     def validate_database_url(cls, v: str) -> str:
         if not v:
             return "sqlite:///./clouddesk.db"
-        # Support postgres:// shorthand
+        v = v.strip()
         if v.startswith("postgres://"):
             return v.replace("postgres://", "postgresql://", 1)
+        if v.startswith("postgresql+psycopg://"):
+            return v.replace("postgresql+psycopg://", "postgresql://", 1)
+        if v.startswith("postgres+psycopg://"):
+            return v.replace("postgres+psycopg://", "postgresql://", 1)
         return v
 
     # Storage
