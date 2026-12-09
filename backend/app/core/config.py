@@ -76,12 +76,14 @@ class Settings(BaseSettings):
         if not v:
             return "sqlite:///./clouddesk.db"
         v = v.strip()
-        if v.startswith("postgres://"):
-            return v.replace("postgres://", "postgresql://", 1)
-        if v.startswith("postgresql+psycopg://"):
-            return v.replace("postgresql+psycopg://", "postgresql://", 1)
-        if v.startswith("postgres+psycopg://"):
-            return v.replace("postgres+psycopg://", "postgresql://", 1)
+        for prefix in (
+            "postgres://",
+            "postgresql://",
+            "postgresql+psycopg://",
+            "postgres+psycopg://",
+        ):
+            if v.startswith(prefix):
+                return v.replace(prefix, "postgresql+psycopg2://", 1)
         return v
 
     # Storage
